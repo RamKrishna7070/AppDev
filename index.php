@@ -1,3 +1,58 @@
+<?php
+
+require_once "db.php";
+
+// Use India time
+date_default_timezone_set("Asia/Kolkata");
+
+// Today's date
+$today = date("Y-m-d");
+
+// Tomorrow's date
+$tomorrow = date("Y-m-d", strtotime("+1 day"));
+
+// Customer selected menu date
+$selectedMenuDate = $_GET["menu_date"] ?? $today;
+
+// Allow only Today or Tomorrow
+if ($selectedMenuDate !== $today && $selectedMenuDate !== $tomorrow) {
+    $selectedMenuDate = $today;
+}
+
+// Menu heading
+if ($selectedMenuDate === $today) {
+    $menuTitle = "Today's Menu";
+    $menuDisplayDate = date("l, d F Y", strtotime($today));
+} else {
+    $menuTitle = "Tomorrow's Menu";
+    $menuDisplayDate = date("l, d F Y", strtotime($tomorrow));
+}
+
+// Default menu
+$lunchMenu = "Menu will be updated soon.";
+$dinnerMenu = "Menu will be updated soon.";
+
+// Get selected date menu
+$stmt = $conn->prepare(
+    "SELECT lunch_menu, dinner_menu
+     FROM daily_menu
+     WHERE menu_date = ?"
+);
+
+$stmt->bind_param("s", $selectedMenuDate);
+$stmt->execute();
+
+$result = $stmt->get_result();
+
+if ($menu = $result->fetch_assoc()) {
+    $lunchMenu = $menu["lunch_menu"];
+    $dinnerMenu = $menu["dinner_menu"];
+}
+
+$stmt->close();
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,6 +78,78 @@
       <div class="text-center mb-6">
         <a href="weekly-planner.jpg" target="_blank" class="text-blue-600 underline text-sm">View Weekly Planner</a>
       </div>
+      <!-- Menu Selection -->
+      <div class="mb-4">
+
+        <div class="flex justify-center gap-2">
+
+          <!-- Today -->
+          <a
+            href="?menu_date=<?php echo $today; ?>"
+            class="px-4 py-2 rounded-full font-semibold text-sm
+            <?php echo $selectedMenuDate === $today
+              ? 'bg-green-600 text-white'
+              : 'bg-gray-200 text-gray-700'; ?>"
+          >
+            Today
+          </a>
+
+          <!-- Tomorrow -->
+          <a
+            href="?menu_date=<?php echo $tomorrow; ?>"
+            class="px-4 py-2 rounded-full font-semibold text-sm
+            <?php echo $selectedMenuDate === $tomorrow
+              ? 'bg-green-600 text-white'
+              : 'bg-gray-200 text-gray-700'; ?>"
+          >
+            Tomorrow
+          </a>
+
+        </div>
+
+      </div>
+
+
+      <!-- Selected Menu -->
+      <div class="mb-6 border-2 border-green-200 rounded-xl p-4 bg-green-50">
+
+        <h2 class="text-2xl font-bold text-center text-green-700 mb-2">
+          🍽️ <?php echo $menuTitle; ?>
+        </h2>
+
+        <p class="text-center text-gray-600 text-sm mb-4">
+          <?php echo $menuDisplayDate; ?>
+        </p>
+
+
+        <!-- Lunch -->
+        <div class="bg-white rounded-xl p-4 mb-3 shadow-sm">
+
+          <h3 class="text-lg font-bold text-orange-600 mb-2">
+            ☀️ Lunch
+          </h3>
+
+          <p class="text-gray-700">
+            <?php echo htmlspecialchars($lunchMenu); ?>
+          </p>
+
+        </div>
+
+
+        <!-- Dinner -->
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+
+          <h3 class="text-lg font-bold text-purple-600 mb-2">
+            🌙 Dinner
+          </h3>
+
+          <p class="text-gray-700">
+            <?php echo htmlspecialchars($dinnerMenu); ?>
+          </p>
+
+        </div>
+
+      </div>
 
       <!-- Address -->
       <div class="mb-6">
@@ -37,6 +164,7 @@
             <option value="R6">R6</option>
             <option value="R7">R7</option>
             <option value="R10">R10</option>
+            <option value="R13">R13</option>
             <option value="R16">R16</option>
             <option value="R17">R17</option>
           </select>
