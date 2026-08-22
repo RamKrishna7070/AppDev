@@ -74,7 +74,7 @@ $stmt->close();
     <div class="p-6">
       <h1 class="text-3xl font-bold text-center text-green-700 mb-2">Godkery Veg Tiffin 🧑‍🍳</h1>
       <p class="text-lg text-center text-gray-700 mb-2">Order Now!</p>
-      <p class="text-center text-sm text-red-600 mb-4 font-medium">Morning Lunch accepted before 8am and Evening Lunch accepted before 4pm</p>
+      <p class="text-center text-sm text-red-600 mb-4 font-medium">Morning Lunch accepted before 8am and Dinner accepted before 4pm</p>
       <div class="text-center mb-6">
         <a href="weekly-planner.jpg" target="_blank" class="text-blue-600 underline text-sm">View Weekly Planner</a>
       </div>
